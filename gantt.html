@@ -1,0 +1,119 @@
+
+<h2 class="sr-only">Gráfico de Gantt — Implementação do SaaS de edição de vídeo com IA, 12 semanas</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:4px 0 12px;font-family:var(--font-sans)}
+.hrow{display:flex;align-items:flex-end;padding-bottom:6px;border-bottom:1px solid var(--border-strong);margin-bottom:2px}
+.cn{width:196px;min-width:196px;font-size:10px;color:var(--text-muted);font-weight:500;padding-right:8px}
+.wl{width:38px;text-align:center;font-size:10px;color:var(--text-muted);font-weight:500}
+.ptitle{font-size:10px;font-weight:500;color:var(--text-secondary);padding:10px 0 2px;letter-spacing:.06em;text-transform:uppercase}
+.trow{display:flex;align-items:center;height:30px;border-bottom:1px solid var(--border);transition:background .1s}
+.trow:hover{background:var(--surface-1)}
+.tn{width:196px;min-width:196px;font-size:11px;color:var(--text-primary);padding-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.tg{position:relative;height:100%;flex:1}
+.bar{position:absolute;top:5px;height:20px;border-radius:4px;font-size:9px;font-weight:500;display:flex;align-items:center;padding:0 6px;white-space:nowrap;overflow:hidden;cursor:default;transition:filter .15s}
+.bar:hover{filter:brightness(1.12)}
+.p1{background:#AFA9EC;color:#26215C}
+.p2{background:#F0997B;color:#4A1B0C}
+.p3{background:#5DCAA5;color:#04342C}
+.dep{position:absolute;top:5px;height:20px;border-radius:4px;opacity:.3}
+.leg{display:flex;gap:14px;padding:12px 0 0;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary)}
+.leg-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.leg-diamond{width:12px;height:12px;transform:rotate(45deg);border-radius:2px;flex-shrink:0;background:#D85A30}
+@media(prefers-color-scheme:dark){
+.p1{background:#3C3489;color:#CECBF6}
+.p2{background:#712B13;color:#F5C4B3}
+.p3{background:#085041;color:#9FE1CB}
+.leg-diamond{background:#EF9F27}
+}
+</style>
+<div class="wrap">
+  <div id="g"></div>
+  <div class="leg">
+    <span class="leg-item"><span class="leg-dot" style="background:#AFA9EC"></span>Fase 1 — Fundação</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#F0997B"></span>Fase 2 — Motor de vídeo</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#5DCAA5"></span>Fase 3 — Produto completo</span>
+    <span class="leg-item"><span class="leg-diamond"></span>Milestone</span>
+  </div>
+</div>
+<script>
+const WW=38,NW=12;
+const phases=[
+  {
+    label:'Fase 1 — Fundação',cls:'p1',
+    tasks:[
+      {n:'Setup infra · Supabase · Railway · Vercel',s:1,e:2},
+      {n:'Next.js + Node.js + Fastify skeleton',s:1,e:3},
+      {n:'FFprobe — extração de metadata de vídeo',s:2,e:3},
+      {n:'Claude API — análise de frames',s:2,e:4},
+      {n:'Style Engine — geração do JSON',s:3,e:5},
+      {n:'Upload flow + Supabase Storage',s:3,e:4},
+      {n:'Visualizador de preset no frontend',s:4,e:5},
+    ]
+  },
+  {
+    label:'Fase 2 — Motor de vídeo',cls:'p2',
+    tasks:[
+      {n:'BullMQ + Upstash Redis (job queue)',s:5,e:6},
+      {n:'FFmpeg Worker — processamento de vídeo',s:5,e:7},
+      {n:'Aplicação do preset no vídeo',s:6,e:8},
+      {n:'Frontend Editor — upload + aplicar preset',s:7,e:9},
+      {n:'BRAND module — perfil da marca',s:7,e:9},
+      {n:'Preview do vídeo editado',s:8,e:9},
+    ]
+  },
+  {
+    label:'Fase 3 — Produto completo',cls:'p3',
+    tasks:[
+      {n:'Supabase Auth + controle de planos',s:9,e:10},
+      {n:'Stripe — pagamentos e assinaturas',s:9,e:11},
+      {n:'Dashboard & Analytics do usuário',s:10,e:12},
+      {n:'Testes, QA e ajustes finais',s:11,e:12},
+      {n:'Beta launch',s:12,e:12,ms:true},
+    ]
+  },
+];
+
+const G=document.getElementById('g');
+
+// header
+let h=`<div class="hrow"><div class="cn">Tarefa</div><div style="display:flex">`;
+for(let i=1;i<=NW;i++) h+=`<div class="wl">S${i}</div>`;
+h+=`</div></div>`;
+G.innerHTML=h;
+
+phases.forEach(ph=>{
+  const pt=document.createElement('div');
+  pt.className='ptitle';
+  pt.textContent=ph.label;
+  G.appendChild(pt);
+
+  ph.tasks.forEach(t=>{
+    const row=document.createElement('div');
+    row.className='trow';
+    const left=(t.s-1)*WW;
+    const width=(t.e-t.s)*WW-3;
+
+    let barHtml;
+    if(t.ms){
+      const cx=(t.s-1)*WW+WW/2-7;
+      barHtml=`<div style="position:absolute;left:${cx}px;top:8px;width:14px;height:14px;background:#D85A30;transform:rotate(45deg);border-radius:2px" title="Semana ${t.s} — ${t.n}"></div>`;
+    } else {
+      barHtml=`<div class="bar ${ph.cls}" style="left:${left}px;width:${width}px" title="Semana ${t.s}–${t.e}: ${t.n}">${t.n}</div>`;
+    }
+
+    row.innerHTML=`<div class="tn" title="${t.n}">${t.ms?'🚀 '+t.n:t.n}</div><div class="tg">${barHtml}</div>`;
+    G.appendChild(row);
+  });
+});
+
+// week separators
+document.querySelectorAll('.tg').forEach(tg=>{
+  for(let i=1;i<NW;i++){
+    const sep=document.createElement('div');
+    sep.style.cssText=`position:absolute;top:0;bottom:0;left:${i*WW}px;width:1px;background:var(--border);opacity:.4;pointer-events:none`;
+    tg.appendChild(sep);
+  }
+});
+</script>
