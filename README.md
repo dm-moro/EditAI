@@ -24,7 +24,7 @@ editai/
 ### 1. Pré-requisitos
 
 - Node.js 20+
-- npm 9+
+- pnpm (a versão está em `packageManager`, no package.json; `corepack enable` instala)
 - FFmpeg instalado localmente
   - Mac: `brew install ffmpeg`
   - Ubuntu: `sudo apt install ffmpeg`
@@ -33,7 +33,7 @@ editai/
 ### 2. Instalar dependências
 
 ```bash
-npm install
+pnpm install
 ```
 
 ### 3. Configurar variáveis de ambiente
@@ -60,11 +60,11 @@ Preencha os valores no Supabase:
 
 ```bash
 # Rodar tudo junto
-npm run dev
+pnpm dev
 
 # Ou separado
-npm run dev:api   → http://localhost:3001
-npm run dev:web   → http://localhost:3600
+pnpm dev:api   → http://localhost:3001
+pnpm dev:web   → http://localhost:3600
 ```
 
 ### 6. Testar a API

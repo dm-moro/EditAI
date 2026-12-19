@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Os instaladores do ffmpeg/ffprobe só dão permissão de execução ao binário (chmod).
+# O esbuild já traz o binário pelo pacote da plataforma.
+allowBuilds:
+  "@ffmpeg-installer/linux-x64": true
+  "@ffprobe-installer/linux-x64": true
+  esbuild: false

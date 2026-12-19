@@ -2,16 +2,13 @@
   "name": "editai",
   "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "packageManager": "pnpm@12.15.0",
   "scripts": {
-    "dev": "concurrently \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
-    "dev:api": "npm run dev -w apps/api",
-    "dev:web": "npm run dev -w apps/web",
-    "build": "npm run build -w packages/types && npm run build -w apps/api && npm run build -w apps/web",
-    "lint": "npm run lint --workspaces --if-present"
+    "dev": "concurrently \"pnpm --filter @editai/api dev\" \"pnpm --filter @editai/web dev\"",
+    "dev:api": "pnpm --filter @editai/api dev",
+    "dev:web": "pnpm --filter @editai/web dev",
+    "build": "pnpm --filter @editai/types build && pnpm --filter @editai/api build && pnpm --filter @editai/web build",
+    "lint": "pnpm -r --if-present lint"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
