@@ -64,7 +64,7 @@ npm run dev
 
 # Ou separado
 npm run dev:api   → http://localhost:3001
-npm run dev:web   → http://localhost:3000
+npm run dev:web   → http://localhost:3600
 ```
 
 ### 6. Testar a API

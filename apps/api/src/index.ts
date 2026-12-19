@@ -19,7 +19,7 @@ async function main() {
   })
 
   await server.register(cors, {
-    origin: process.env.WEB_URL ?? 'http://localhost:3000',
+    origin: process.env.WEB_URL ?? 'http://localhost:3600',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     credentials: true,
   })
