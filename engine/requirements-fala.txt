@@ -1,0 +1,5 @@
+# Só para o modo "fala" (vídeos com narração): transcrição, corte de silêncio e legendas.
+# O modo "montagem" não precisa disto.
+-r requirements.txt
+faster-whisper>=1.2
+numpy

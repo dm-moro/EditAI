@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+python-multipart
+mcp>=2.3
+httpx
+pillow
+anthropic>=2.20

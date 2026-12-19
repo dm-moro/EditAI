@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EditAI">
+<meta name="theme-color" content="#0b0d12">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>EditAI</title>
+<style>
+  :root {
+    --bg: #0b0d12; --card: #151922; --line: #252b38; --text: #e9ecf2; --muted: #8a93a6;
+    --accent: #7c5cff; --ok: #2fbf71; --warn: #f5a524; --err: #f0506e; --pink: #e1306c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 24px);
+  }
+  header { display: flex; align-items: baseline; gap: 8px; padding: 18px 2px 8px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  header span { color: var(--muted); font-size: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 12px 0; }
+  h2 { margin: 0 0 10px; font-size: 17px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], textarea, select {
+    width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); font: inherit; font-size: 16px;
+  }
+  textarea { min-height: 150px; resize: vertical; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  button, .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 0; border-radius: 12px; padding: 11px 14px; font-size: 15px; font-weight: 600;
+    background: var(--line); color: var(--text); text-decoration: none; cursor: pointer; font-family: inherit;
+  }
+  button.primary, .btn.primary { background: var(--accent); color: #fff; }
+  button.wide { width: 100%; margin-top: 12px; }
+  button.danger { color: var(--err); }
+  button:disabled { opacity: .45; }
+  .pick { width: 100%; margin-top: 10px; border: 1.5px dashed var(--line); background: transparent; padding: 16px; color: var(--muted); }
+  ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  li.clip { display: flex; align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  li.clip .n { color: var(--muted); width: 20px; }
+  li.clip .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li.clip button { padding: 6px 10px; font-size: 14px; }
+  .bar { height: 8px; border-radius: 99px; background: var(--bg); overflow: hidden; margin-top: 12px; display: none; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .err { color: var(--err); font-size: 14px; margin-top: 8px; }
+  .filters { display: flex; gap: 6px; margin-bottom: 6px; }
+  .filters button { padding: 7px 12px; font-size: 14px; border-radius: 99px; }
+  .filters button.on { background: var(--text); color: var(--bg); }
+  .reel { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .reel:last-child { border-bottom: 0; }
+  .reel .top { display: flex; gap: 10px; }
+  .reel .thumb { width: 64px; height: 114px; border-radius: 8px; object-fit: cover; background: var(--bg); flex: none; }
+  .reel .info { flex: 1; min-width: 0; }
+  .reel .title { font-weight: 700; display: flex; gap: 6px; align-items: center; }
+  .reel .title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .reel .title button { padding: 2px 8px; font-size: 13px; background: transparent; color: var(--muted); }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .badges { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .badge { font-size: 12px; padding: 4px 10px; border-radius: 99px; font-weight: 700; white-space: nowrap; border: 0; }
+  .na_fila { background: #2a2f3d; color: var(--muted); }
+  .processando { background: #3a2f12; color: var(--warn); }
+  .pronto { background: #12321f; color: var(--ok); }
+  .erro { background: #3a1520; color: var(--err); }
+  .pendente { background: #2a2f3d; color: var(--text); }
+  .postado { background: #3b1426; color: #ff7aa8; }
+  .sug { background: #12303a; color: #6fd3ff; }
+  .rasc { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .rasc p { margin: 4px 0; white-space: pre-wrap; font-size: 14px; }
+  .actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .actions > * { flex: 1 1 auto; font-size: 14px; padding: 9px 10px; }
+  .panel:empty { display: none; }
+  .panel { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+  .panel h3 { margin: 0 0 6px; font-size: 15px; }
+  .ok { color: var(--ok); font-size: 14px; margin-top: 8px; }
+  .empty { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header><h1>EditAI</h1><span>reels no seu estilo</span></header>
+
+<section>
+  <h2>Novo Reel</h2>
+  <input type="text" id="nome" placeholder="Nome (ex.: Limpeza notebook gamer Acer)">
+  <label>Texto de gancho no início (opcional)</label>
+  <input type="text" id="gancho" placeholder="ex.: Esquentava até desligar">
+  <div class="row">
+    <div><label>Duração</label>
+      <select id="dur"><option value="30">30 s</option><option value="45" selected>45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></div>
+    <div><label>Áudio</label>
+      <select id="audio"><option value="mudo" selected>Mudo (música no Insta)</option><option value="original">Som original</option></select></div>
+  </div>
+  <input type="file" id="files" accept="video/*" multiple hidden>
+  <button class="pick" id="pick">＋ Escolher clipes</button>
+  <ul id="clips"></ul>
+  <div class="bar" id="bar"><div></div></div>
+  <div class="hint" id="status"></div>
+  <button class="primary wide" id="go" disabled>Enviar e montar</button>
+  <div class="err" id="err"></div>
+</section>
+
+<section>
+  <h2>Meus Reels</h2>
+  <div class="filters">
+    <button data-f="todos" class="on">Todos</button>
+    <button data-f="pendente">Pendentes</button>
+    <button data-f="postado">Postados</button>
+  </div>
+  <div id="reels"><div class="empty">Carregando…</div></div>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id)
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const mb = (b) => (b / 1e6).toFixed(0) + ' MB'
+const data = (iso) => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'
+const sugestoes = (r) => (r.rascunhos || []).filter(x => x.status === 'pendente')
+const usd = (v) => 'US$ ' + v.toFixed(3).replace('.', ',')
+let picked = [], busy = false, filtro = 'todos'
+let reels = {}            // id -> dados
+const prepared = {}       // id -> File pronto para compartilhar
+
+async function api(path, body, method = 'POST') {
+  const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail ?? r.statusText)
+  return r.json()
+}
+
+// ── novo reel: seleção e ordem ──
+$('pick').onclick = () => $('files').click()
+$('files').onchange = (e) => {
+  picked = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+  e.target.value = ''
+  drawClips()
+}
+function drawClips() {
+  $('clips').innerHTML = picked.map((f, i) => `
+    <li class="clip"><span class="n">${i + 1}</span><span class="name">${esc(f.name)} · ${mb(f.size)}</span>
+      <button onclick="mv(${i},-1)" ${i === 0 ? 'disabled' : ''}>↑</button>
+      <button onclick="mv(${i},1)" ${i === picked.length - 1 ? 'disabled' : ''}>↓</button>
+      <button onclick="rm(${i})">✕</button></li>`).join('')
+  $('go').disabled = !picked.length || busy
+  $('status').textContent = picked.length ? `${picked.length} clipe(s) · ${mb(picked.reduce((s, f) => s + f.size, 0))} · na ordem acima` : ''
+}
+window.mv = (i, d) => { [picked[i], picked[i + d]] = [picked[i + d], picked[i]]; drawClips() }
+window.rm = (i) => { picked.splice(i, 1); drawClips() }
+
+function uploadFile(loteId, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest(), form = new FormData()
+    form.append('file', file, file.name)
+    xhr.open('POST', `/api/lotes/${loteId}/clipes`)
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded)
+    xhr.onload = () => xhr.status < 300 ? resolve(JSON.parse(xhr.responseText)) : reject(new Error(xhr.responseText))
+    xhr.onerror = () => reject(new Error('Falha de conexão'))
+    xhr.send(form)
+  })
+}
+
+$('go').onclick = async () => {
+  busy = true; $('go').disabled = true; $('err').textContent = ''; $('bar').style.display = 'block'
+  const total = picked.reduce((s, f) => s + f.size, 0)
+  let done = 0
+  try {
+    const lote = await api('/api/lotes', { nome: $('nome').value })
+    const ordem = []
+    for (const [i, f] of picked.entries()) {
+      for (let tentativa = 1; ; tentativa++) {
+        try {
+          $('status').textContent = `Enviando ${i + 1}/${picked.length}: ${f.name}`
+          const r = await uploadFile(lote.id, f, (l) => { $('bar').firstElementChild.style.width = ((done + l) / total * 100) + '%' })
+          ordem.push(r.clipe); break
+        } catch (e) {
+          if (tentativa >= 3) throw e
+          $('status').textContent = `Conexão falhou, tentando de novo (${tentativa}/3)…`
+          await new Promise(r => setTimeout(r, 2000))
+        }
+      }
+      done += f.size
+    }
+    await api(`/api/lotes/${lote.id}/montar`, {
+      ordem, nome: $('nome').value, gancho: $('gancho').value,
+      ajustes_preset: { duracao_alvo_sec: +$('dur').value, audio: $('audio').value },
+    })
+    $('status').textContent = 'Enviado! O Reel está na fila de edição ↓'
+    picked = []; $('nome').value = ''; $('gancho').value = ''
+    refresh()
+  } catch (e) {
+    $('err').textContent = 'Erro: ' + e.message
+  } finally {
+    busy = false; drawClips()
+    setTimeout(() => { $('bar').style.display = 'none'; $('bar').firstElementChild.style.width = 0 }, 1500)
+  }
+}
+
+// ── lista de reels ──
+const LABEL = { na_fila: 'Na fila', processando: 'Editando…', pronto: 'Pronto', erro: 'Erro' }
+
+function headHtml(r) {
+  const dur = r.duracao_final ? ` · ${Math.round(r.duracao_original)}s → ${Math.round(r.duracao_final)}s` : ''
+  const etapa = r.status === 'processando' || r.status === 'na_fila' ? `<div class="meta">${esc(r.etapa ?? '')}</div>` : ''
+  const custo = r.custo_total_usd > 0 ? `Custo de API: ${usd(r.custo_total_usd)}` : 'Sem custo de API'
+  const pronto = r.status === 'pronto'
+  const salvar = !pronto ? '' : !navigator.canShare ? '' : prepared[r.id]
+    ? `<button class="primary" onclick="shareReel('${r.id}')">Salvar no iPhone</button>`
+    : `<button onclick="prepare('${r.id}', this)">Preparar p/ salvar</button>`
+  const thumb = r.tem_capa ? `<img class="thumb" onclick="painel('${r.id}','video')" src="/reels/${r.id}/capa.jpg?v=${encodeURIComponent(r.editado_em)}" alt="">` : `<div class="thumb"></div>`
+  return `
+    <div class="top">${thumb}
+      <div class="info">
+        <div class="title"><span>${esc(r.nome)}</span><button onclick="renomear('${r.id}')">✎</button></div>
+        <div class="meta">${r.ordem?.length ?? 0} clipe(s)${dur}</div>
+        <div class="meta">Criado ${data(r.criado_em)} · Editado ${data(r.editado_em)}</div>
+        <div class="meta">${custo}${r.postado_em ? ' · Postado ' + data(r.postado_em) : ''}</div>
+        <div class="badges">
+          <span class="badge ${r.status}">${LABEL[r.status] ?? r.status}</span>
+          <button class="badge ${r.publicacao}" onclick="togglePost('${r.id}')">${r.publicacao === 'postado' ? '✓ Postado' : 'Pendente'}</button>
+          ${sugestoes(r).length ? `<button class="badge sug" onclick="painel('${r.id}','legenda')">💡 ${sugestoes(r).length} sugest${sugestoes(r).length > 1 ? 'ões' : 'ão'}</button>` : ''}
+        </div>
+        ${etapa}
+      </div>
+    </div>
+    ${r.status === 'erro' ? `<div class="err">${esc(r.erro)}</div>` : ''}
+    <div class="actions">
+      ${salvar}
+      ${pronto ? `<button onclick="painel('${r.id}','video')">▶ Assistir</button>` : ''}
+      ${r.tem_capa ? `<a class="btn" href="/reels/${r.id}/capa.jpg" target="_blank">Capa</a>` : ''}
+    </div>
+    <div class="actions">
+      ${pronto ? `<button onclick="painel('${r.id}','legenda')">✨ Legenda</button>` : ''}
+      ${['pronto', 'erro'].includes(r.status) ? `<button onclick="painel('${r.id}','reeditar')">Reeditar</button>` : ''}
+      ${pronto ? `<button onclick="duplicar('${r.id}')">Duplicar</button>` : ''}
+      <button class="danger" onclick="apagar('${r.id}')">Apagar</button>
+    </div>`
+}
+
+function render(list) {
+  const box = $('reels')
+  const visiveis = list.filter(r => filtro === 'todos' || r.publicacao === filtro)
+  if (!visiveis.length) { box.innerHTML = `<div class="empty">${list.length ? 'Nada neste filtro.' : 'Nenhum Reel ainda.'}</div>`; return }
+  box.querySelector('.empty')?.remove()
+  const ids = new Set(visiveis.map(r => r.id))
+  box.querySelectorAll('.reel').forEach(el => { if (!ids.has(el.dataset.id)) el.remove() })
+  let prev = null
+  for (const r of visiveis) {
+    let el = box.querySelector(`.reel[data-id="${r.id}"]`)
+    if (!el) {
+      el = document.createElement('div')
+      el.className = 'reel'; el.dataset.id = r.id
+      el.innerHTML = '<div class="head"></div><div class="panel"></div>'
+    }
+    // mantém a ordem (mais recente primeiro)
+    if (prev ? prev.nextSibling !== el : box.firstChild !== el) prev ? prev.after(el) : box.prepend(el)
+    const html = headHtml(r)
+    const head = el.querySelector('.head')
+    if (head.dataset.h !== html) { head.innerHTML = html; head.dataset.h = html }
+    prev = el
+  }
+}
+
+let timer
+async function refresh() {
+  clearTimeout(timer)
+  try {
+    const list = await (await fetch('/api/reels')).json()
+    reels = Object.fromEntries(list.map(r => [r.id, r]))
+    render(list)
+    const ativo = list.some(r => r.status === 'na_fila' || r.status === 'processando')
+    timer = setTimeout(refresh, ativo ? 3000 : 20000)
+  } catch { timer = setTimeout(refresh, 5000) }
+}
+
+document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
+  filtro = b.dataset.f
+  document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b))
+  refresh()
+})
+
+// ── ações ──
+const panelEl = (id) => document.querySelector(`.reel[data-id="${id}"] .panel`)
+
+window.renomear = async (id) => {
+  const nome = prompt('Novo nome do Reel:', reels[id].nome)
+  if (nome === null) return
+  await api(`/api/reels/${id}`, { nome }, 'PATCH'); refresh()
+}
+window.togglePost = async (id) => {
+  const publicacao = reels[id].publicacao === 'postado' ? 'pendente' : 'postado'
+  await api(`/api/reels/${id}`, { publicacao }, 'PATCH'); refresh()
+}
+window.duplicar = async (id) => {
+  try { await api(`/api/reels/${id}/duplicar`); refresh() } catch (e) { alert(e.message) }
+}
+window.apagar = async (id) => {
+  if (!confirm(`Apagar "${reels[id].nome}"? O vídeo editado será removido (os clipes originais continuam no PC).`)) return
+  await api(`/api/reels/${id}`, undefined, 'DELETE'); delete prepared[id]; refresh()
+}
+window.prepare = async (id, btn) => {
+  btn.disabled = true; btn.textContent = 'Baixando…'
+  try {
+    const resp = await fetch(`/reels/${id}/video.mp4`)
+    if (!resp.ok) throw new Error(`servidor respondeu ${resp.status}`)
+    const blob = await resp.blob()
+    prepared[id] = new File([blob], `${reels[id].nome || id}.mp4`, { type: 'video/mp4' })
+    refresh()
+  } catch (e) { btn.textContent = 'Falhou, toque de novo'; btn.disabled = false; alert('Não consegui baixar o vídeo: ' + e.message) }
+}
+window.shareReel = async (id) => {
+  const file = prepared[id]
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }) }
+    catch (e) { if (e.name !== 'AbortError') alert('O iPhone não deixou compartilhar (' + e.message + '). Use "▶ Assistir" e o link "baixe por aqui".') }
+  } else {
+    painel(id, 'video')
+  }
+}
+
+window.painel = (id, tipo) => {
+  const p = panelEl(id), r = reels[id]
+  if (p.dataset.tipo === tipo) { p.innerHTML = ''; p.dataset.tipo = ''; return }
+  p.dataset.tipo = tipo
+  if (tipo === 'video') {
+    const v = encodeURIComponent(r.editado_em || '')
+    p.innerHTML = `
+      <video src="/reels/${id}/video.mp4?v=${v}" controls playsinline preload="metadata"
+        poster="${r.tem_capa ? `/reels/${id}/capa.jpg?v=${v}` : ''}" style="width:100%;max-height:70vh;border-radius:10px;background:#000"></video>
+      <div class="hint">Para salvar no Fotos: "Preparar p/ salvar" → "Salvar no iPhone" → "Salvar Vídeo".
+        Se não funcionar, <a href="/reels/${id}/video.mp4?baixar=1" style="color:var(--text)">baixe por aqui</a> (abre no app Arquivos).</div>`
+    p.querySelector('video').onerror = () => { p.querySelector('.hint').textContent = 'O vídeo não carregou. Confira se o Tailscale está ligado no iPhone e toque em Assistir de novo.' }
+    return
+  }
+  if (tipo === 'legenda') {
+    p.innerHTML = `
+      ${sugestoes(r).map(x => `
+        <div class="rasc">
+          <div class="hint">💡 ${x.tipo === 'gancho' ? 'Gancho do vídeo' : 'Legenda'} sugerido por ${esc(x.autor)} · ${data(x.criado_em)}</div>
+          <p>${esc(x.texto)}</p>
+          ${x.justificativa ? `<div class="hint">${esc(x.justificativa)}</div>` : ''}
+          <div class="actions"><button class="primary" onclick="rascunho('${id}','${x.id}','usar')">Usar</button>
+            <button onclick="rascunho('${id}','${x.id}','descartar')">Descartar</button></div>
+        </div>`).join('')}
+      <h3>Legenda do post</h3>
+      <textarea id="leg-${id}" placeholder="Escreva aqui ou gere com IA">${esc(r.legenda_post)}</textarea>
+      ${r.gancho_sugerido ? `<div class="hint">Gancho sugerido para o vídeo: <b>${esc(r.gancho_sugerido)}</b></div>` : ''}
+      <label>Contexto para a IA (opcional)</label>
+      <input type="text" id="ctx-${id}" placeholder="ex.: MacBook Air M1, troca de bateria, cliente de Floripa">
+      <div class="actions">
+        <button class="primary" onclick="gerarLegenda('${id}', this)">✨ Gerar com IA (~US$ 0,03)</button>
+      </div>
+      <div class="actions">
+        <button onclick="salvarLegenda('${id}')">Salvar</button>
+        <button onclick="copiar('${id}')">Copiar</button>
+      </div>
+      <div class="hint" id="msg-${id}"></div>`
+  } else {
+    const aj = r.ajustes_preset || {}
+    p.innerHTML = `
+      <h3>Reeditar</h3>
+      <label>Texto de gancho no início</label>
+      <input type="text" id="g-${id}" value="${esc(r.gancho)}" placeholder="(sem gancho)">
+      <div class="row">
+        <div><label>Duração</label><select id="d-${id}">
+          ${[30, 45, 60, 90].map(v => `<option value="${v}" ${(aj.duracao_alvo_sec ?? 45) === v ? 'selected' : ''}>${v} s</option>`).join('')}</select></div>
+        <div><label>Áudio</label><select id="a-${id}">
+          <option value="mudo" ${aj.audio !== 'original' ? 'selected' : ''}>Mudo</option>
+          <option value="original" ${aj.audio === 'original' ? 'selected' : ''}>Som original</option></select></div>
+      </div>
+      <label>Clipes (ordem)</label>
+      <ul id="o-${id}"></ul>
+      <button class="primary wide" onclick="reeditar('${id}', this)">Reeditar vídeo</button>
+      <div class="hint">Para ajustes finos (trecho exato de cada clipe), peça ao Claude pelo MCP.</div>
+      <div class="err" id="re-${id}"></div>`
+    p._ordem = [...(r.ordem || [])]
+    drawOrdem(id)
+  }
+}
+function drawOrdem(id) {
+  const p = panelEl(id), o = p._ordem
+  p.querySelector(`#o-${id}`).innerHTML = o.map((c, i) => `
+    <li class="clip"><span class="n">${i + 1}</span><span class="name">${esc(c)}</span>
+      <button onclick="omv('${id}',${i},-1)" ${i === 0 ? 'disabled' : ''}>↑</button>
+      <button onclick="omv('${id}',${i},1)" ${i === o.length - 1 ? 'disabled' : ''}>↓</button>
+      <button onclick="orm('${id}',${i})" ${o.length === 1 ? 'disabled' : ''}>✕</button></li>`).join('')
+}
+window.omv = (id, i, d) => { const o = panelEl(id)._ordem; [o[i], o[i + d]] = [o[i + d], o[i]]; drawOrdem(id) }
+window.orm = (id, i) => { panelEl(id)._ordem.splice(i, 1); drawOrdem(id) }
+
+window.reeditar = async (id, btn) => {
+  const p = panelEl(id)
+  btn.disabled = true
+  try {
+    await api(`/api/reels/${id}/reeditar`, {
+      ordem: p._ordem, gancho: $(`g-${id}`).value,
+      ajustes_preset: { duracao_alvo_sec: +$(`d-${id}`).value, audio: $(`a-${id}`).value },
+    })
+    p.innerHTML = ''; p.dataset.tipo = ''
+    delete prepared[id]; refresh()
+  } catch (e) { $(`re-${id}`).textContent = e.message; btn.disabled = false }
+}
+window.gerarLegenda = async (id, btn) => {
+  btn.disabled = true; btn.textContent = 'Gerando… (uns 20 s)'
+  try {
+    const r = await api(`/api/reels/${id}/legenda`, { contexto: $(`ctx-${id}`).value })
+    reels[id] = r
+    $(`leg-${id}`).value = r.legenda_post
+    const ultimo = r.custos[r.custos.length - 1]
+    $(`msg-${id}`).textContent = `Gerada e salva · custo ${usd(ultimo.usd)}` + (r.gancho_sugerido ? ` · gancho sugerido: ${r.gancho_sugerido}` : '')
+    refresh()
+  } catch (e) { $(`msg-${id}`).textContent = 'Erro: ' + e.message }
+  btn.disabled = false; btn.textContent = '✨ Gerar de novo'
+}
+window.rascunho = async (id, rid, acao) => {
+  const x = (reels[id].rascunhos || []).find(r => r.id === rid)
+  const r = await api(`/api/reels/${id}/rascunhos/${rid}/${acao}`)
+  reels[id] = r
+  const p = panelEl(id); p.dataset.tipo = ''; painel(id, 'legenda')
+  if (acao === 'usar' && x?.tipo === 'gancho') $(`msg-${id}`).textContent = 'Gancho salvo. Toque em Reeditar para aplicar no vídeo.'
+  else if (acao === 'usar') $(`msg-${id}`).textContent = 'Legenda aplicada ✓'
+  refresh()
+}
+window.salvarLegenda = async (id) => {
+  await api(`/api/reels/${id}`, { legenda_post: $(`leg-${id}`).value }, 'PATCH')
+  $(`msg-${id}`).textContent = 'Salva ✓'; refresh()
+}
+window.copiar = async (id) => {
+  try { await navigator.clipboard.writeText($(`leg-${id}`).value); $(`msg-${id}`).textContent = 'Copiada ✓ — cole no Instagram' }
+  catch { $(`leg-${id}`).select(); $(`msg-${id}`).textContent = 'Selecionei o texto: toque em Copiar' }
+}
+
+let abriuHash = false
+const _refresh = refresh
+refresh = async () => {
+  await _refresh()
+  const m = !abriuHash && location.hash.match(/^#r-([A-Za-z0-9_-]+)$/)
+  if (m && reels[m[1]]) {
+    abriuHash = true
+    const el = document.querySelector(`.reel[data-id="${m[1]}"]`)
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (reels[m[1]].status === 'pronto') painel(m[1], 'legenda') }
+  }
+}
+refresh()
+</script>
+</body>
+</html>

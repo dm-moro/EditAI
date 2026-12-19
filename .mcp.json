@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "editai": {
+      "command": "/home/danielly/Documents/Projects/github/EditAI/engine/.venv/bin/python",
+      "args": ["/home/danielly/Documents/Projects/github/EditAI/engine/mcp_server.py"],
+      "env": {
+        "EDITAI_URL": "http://127.0.0.1:8765",
+        "EDITAI_PUBLIC_URL": "https://dev-moro.tail85713d.ts.net"
+      }
+    }
+  }
+}

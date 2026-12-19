@@ -5,3 +5,13 @@ apps/web/next-env.d.ts
 node_modules/
 apps/*/node_modules/
 package-lock.json
+
+# EditAI engine
+engine/.venv/
+__pycache__/
+referencias/
+clipes/
+saida/
+*.mov
+*.mp4
+data/
